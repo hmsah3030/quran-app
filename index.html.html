@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <title>القرآن الكريم - عبد الباسط (تجويد)</title>
+  <style>
+    body {font-family: "Tahoma", sans-serif;background:#f0f4f8;margin:0;padding:20px;direction:rtl;text-align:right;}
+    h1 {text-align:center;color:#2e7d32;margin-bottom:10px;}
+    nav {text-align:center;margin-bottom:20px;}
+    nav button {background:#2e7d32;color:white;border:none;padding:10px 20px;border-radius:8px;margin:0 5px;cursor:pointer;font-weight:bold;}
+    nav button.active {background:#1b5e20;}
+    #surahList, #favList {display:flex;flex-direction:column;align-items:flex-end;gap:12px;margin-bottom:20px;}
+    .surahCard {background:linear-gradient(135deg,#43a047,#1b5e20);color:white;border-radius:15px;padding:12px 20px;width:320px;text-align:right;
+      box-shadow:0 4px 10px rgba(0,0,0,0.2);display:flex;justify-content:space-between;align-items:center;transition:transform 0.2s, box-shadow 0.2s;cursor:pointer;}
+    .surahCard:hover {transform:translateX(-5px);box-shadow:0 6px 14px rgba(0,0,0,0.3);}
+    .surahInfo {display:flex;flex-direction:column;gap:2px;}
+    .surahName {font-weight:bold;font-size:18px;}
+    .surahDetails {font-size:14px;opacity:0.9;}
+    .favoriteIcon {cursor:pointer;font-size:20px;color:#ffeb3b;transition:transform 0.2s;}
+    .favoriteIcon:hover {transform:scale(1.2);}
+    audio {width:100%;max-width:600px;display:block;margin:0 auto;}
+    #controls {text-align:center;margin-top:10px;}
+    #controls button {background:#1b5e20;color:white;border:none;padding:8px 16px;margin:0 5px;border-radius:6px;cursor:pointer;font-weight:bold;}
+    #controls button:hover {background:#43a047;}
+  </style>
+</head>
+<body>
+  <h1>📖 القرآن الكريم - عبد الباسط (تجويد)</h1>
+  <nav>
+    <button id="btnAll" class="active" onclick="showPage('all')">📚 جميع السور</button>
+    <button id="btnFav" onclick="showPage('fav')">⭐ المفضلة</button>
+  </nav>
+  <div id="allPage"><div id="surahList"></div></div>
+  <div id="favPage" style="display:none;"><div id="favList"></div></div>
+  <audio id="player" controls></audio>
+  <div id="controls"><button onclick="seek(-10)">⏪ -10 ث</button><button onclick="seek(10)">+10 ث ⏩</button></div>
+  <script>
+    const surahInfo = [
+  {name: "الفاتحة", place: "مكية", ayahs: 7},
+  {name: "البقرة", place: "مدنية", ayahs: 286},
+  {name: "آل عمران", place: "مدنية", ayahs: 200},
+  {name: "النساء", place: "مدنية", ayahs: 176},
+  {name: "المائدة", place: "مدنية", ayahs: 120},
+  {name: "الأنعام", place: "مكية", ayahs: 165},
+  {name: "الأعراف", place: "مكية", ayahs: 206},
+  {name: "الأنفال", place: "مدنية", ayahs: 75},
+  {name: "التوبة", place: "مدنية", ayahs: 129},
+  {name: "يونس", place: "مكية", ayahs: 109},
+  {name: "هود", place: "مكية", ayahs: 123},
+  {name: "يوسف", place: "مكية", ayahs: 111},
+  {name: "الرعد", place: "مدنية", ayahs: 43},
+  {name: "ابراهيم", place: "مكية", ayahs: 52},
+  {name: "الحجر", place: "مكية", ayahs: 99},
+  {name: "النحل", place: "مكية", ayahs: 128},
+  {name: "الإسراء", place: "مكية", ayahs: 111},
+  {name: "الكهف", place: "مكية", ayahs: 110},
+  {name: "مريم", place: "مكية", ayahs: 98},
+  {name: "طه", place: "مكية", ayahs: 135},
+  {name: "الأنبياء", place: "مكية", ayahs: 112},
+  {name: "الحج", place: "مدنية", ayahs: 78},
+  {name: "المؤمنون", place: "مكية", ayahs: 118},
+  {name: "النور", place: "مدنية", ayahs: 64},
+  {name: "الفرقان", place: "مكية", ayahs: 77},
+  {name: "الشعراء", place: "مكية", ayahs: 227},
+  {name: "النمل", place: "مكية", ayahs: 93},
+  {name: "القصص", place: "مكية", ayahs: 88},
+  {name: "العنكبوت", place: "مكية", ayahs: 69},
+  {name: "الروم", place: "مكية", ayahs: 60},
+  {name: "لقمان", place: "مكية", ayahs: 34},
+  {name: "السجدة", place: "مكية", ayahs: 30},
+  {name: "الأحزاب", place: "مدنية", ayahs: 73},
+  {name: "سبأ", place: "مكية", ayahs: 54},
+  {name: "فاطر", place: "مكية", ayahs: 45},
+  {name: "يس", place: "مكية", ayahs: 83},
+  {name: "الصافات", place: "مكية", ayahs: 182},
+  {name: "ص", place: "مكية", ayahs: 88},
+  {name: "الزمر", place: "مكية", ayahs: 75},
+  {name: "غافر", place: "مكية", ayahs: 85},
+  {name: "فصلت", place: "مكية", ayahs: 54},
+  {name: "الشورى", place: "مكية", ayahs: 53},
+  {name: "الزخرف", place: "مكية", ayahs: 89},
+  {name: "الدخان", place: "مكية", ayahs: 59},
+  {name: "الجاثية", place: "مكية", ayahs: 37},
+  {name: "الأحقاف", place: "مكية", ayahs: 35},
+  {name: "محمد", place: "مدنية", ayahs: 38},
+  {name: "الفتح", place: "مدنية", ayahs: 29},
+  {name: "الحجرات", place: "مدنية", ayahs: 18},
+  {name: "ق", place: "مكية", ayahs: 45},
+  {name: "الذاريات", place: "مكية", ayahs: 60},
+  {name: "الطور", place: "مكية", ayahs: 49},
+  {name: "النجم", place: "مكية", ayahs: 62},
+  {name: "القمر", place: "مكية", ayahs: 55},
+  {name: "الرحمن", place: "مدنية", ayahs: 78},
+  {name: "الواقعة", place: "مكية", ayahs: 96},
+  {name: "الحديد", place: "مدنية", ayahs: 29},
+  {name: "المجادلة", place: "مدنية", ayahs: 22},
+  {name: "الحشر", place: "مدنية", ayahs: 24},
+  {name: "الممتحنة", place: "مدنية", ayahs: 13},
+  {name: "الصف", place: "مدنية", ayahs: 14},
+  {name: "الجمعة", place: "مدنية", ayahs: 11},
+  {name: "المنافقون", place: "مدنية", ayahs: 11},
+  {name: "التغابن", place: "مدنية", ayahs: 18},
+  {name: "الطلاق", place: "مدنية", ayahs: 12},
+  {name: "التحريم", place: "مدنية", ayahs: 12},
+  {name: "الملك", place: "مكية", ayahs: 30},
+  {name: "القلم", place: "مكية", ayahs: 52},
+  {name: "الحاقة", place: "مكية", ayahs: 52},
+  {name: "المعارج", place: "مكية", ayahs: 44},
+  {name: "نوح", place: "مكية", ayahs: 28},
+  {name: "الجن", place: "مكية", ayahs: 28},
+  {name: "المزمل", place: "مكية", ayahs: 20},
+  {name: "المدثر", place: "مكية", ayahs: 56},
+  {name: "القيامة", place: "مكية", ayahs: 40},
+  {name: "الانسان", place: "مدنية", ayahs: 31},
+  {name: "المرسلات", place: "مكية", ayahs: 50},
+  {name: "النبأ", place: "مكية", ayahs: 40},
+  {name: "النازعات", place: "مكية", ayahs: 46},
+  {name: "عبس", place: "مكية", ayahs: 42},
+  {name: "التكوير", place: "مكية", ayahs: 29},
+  {name: "الانفطار", place: "مكية", ayahs: 19},
+  {name: "المطففين", place: "مكية", ayahs: 36},
+  {name: "الانشقاق", place: "مكية", ayahs: 25},
+  {name: "البروج", place: "مكية", ayahs: 22},
+  {name: "الطارق", place: "مكية", ayahs: 17},
+  {name: "الأعلى", place: "مكية", ayahs: 19},
+  {name: "الغاشية", place: "مكية", ayahs: 26},
+  {name: "الفجر", place: "مكية", ayahs: 30},
+  {name: "البلد", place: "مكية", ayahs: 20},
+  {name: "الشمس", place: "مكية", ayahs: 15},
+  {name: "الليل", place: "مكية", ayahs: 21},
+  {name: "الضحى", place: "مكية", ayahs: 11},
+  {name: "الشرح", place: "مكية", ayahs: 8},
+  {name: "التين", place: "مكية", ayahs: 8},
+  {name: "العلق", place: "مكية", ayahs: 19},
+  {name: "القدر", place: "مكية", ayahs: 5},
+  {name: "البينة", place: "مدنية", ayahs: 8},
+  {name: "الزلزلة", place: "مدنية", ayahs: 8},
+  {name: "العاديات", place: "مكية", ayahs: 11},
+  {name: "القارعة", place: "مكية", ayahs: 11},
+  {name: "التكاثر", place: "مكية", ayahs: 8},
+  {name: "العصر", place: "مكية", ayahs: 3},
+  {name: "الهمزة", place: "مكية", ayahs: 9},
+  {name: "الفيل", place: "مكية", ayahs: 5},
+  {name: "قريش", place: "مكية", ayahs: 4},
+  {name: "الماعون", place: "مكية", ayahs: 7},
+  {name: "الكوثر", place: "مكية", ayahs: 3},
+  {name: "الكافرون", place: "مكية", ayahs: 6},
+  {name: "النصر", place: "مدنية", ayahs: 3},
+  {name: "المسد", place: "مكية", ayahs: 5},
+  {name: "الإخلاص", place: "مكية", ayahs: 4},
+  {name: "الفلق", place: "مكية", ayahs: 5},
+  {name: "الناس", place: "مكية", ayahs: 6},
+];
+    const surahs = surahInfo.map((s,i)=>{const num=String(i+1).padStart(3,'0');return{...s,url:`https://server8.mp3quran.net/basit/Rewayat-Hafs-A-n-Assem/${num}.mp3`};});
+    const surahList=document.getElementById('surahList');const favList=document.getElementById('favList');const player=document.getElementById('player');
+    let favorites=[];
+    function renderList(list,target){target.innerHTML='';list.forEach(s=>{const card=document.createElement('div');card.className='surahCard';
+      const info=document.createElement('div');info.className='surahInfo';
+      const name=document.createElement('div');name.className='surahName';name.textContent=s.name;
+      const details=document.createElement('div');details.className='surahDetails';details.textContent=`${s.place} - ${s.ayahs} آية`;
+      info.appendChild(name);info.appendChild(details);
+      const fav=document.createElement('span');fav.className='favoriteIcon';fav.innerHTML=favorites.includes(s)?'★':'☆';
+      fav.onclick=(e)=>{e.stopPropagation();toggleFavorite(s);};
+      card.onclick=()=>{player.src=s.url;player.play();};
+      card.appendChild(info);card.appendChild(fav);target.appendChild(card);});}
+    function toggleFavorite(surah){if(favorites.includes(surah)){favorites=favorites.filter(f=>f!==surah);}else{favorites.push(surah);}
+      renderList(surahs,surahList);renderList(favorites,favList);}
+    function showPage(page){document.getElementById('allPage').style.display=(page==='all')?'block':'none';
+      document.getElementById('favPage').style.display=(page==='fav')?'block':'none';
+      document.getElementById('btnAll').classList.toggle('active',page==='all');document.getElementById('btnFav').classList.toggle('active',page==='fav');}
+    function seek(seconds){player.currentTime+=seconds;}
+    renderList(surahs,surahList);
+  </script>
+</body>
+</html>
